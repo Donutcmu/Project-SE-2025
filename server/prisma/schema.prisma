@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Event {
+  id        String     @id @default(uuid())
+  name      String
+  date      DateTime
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  attendees Attendee[]
+}
+
+model Attendee {
+  id        String    @id @default(uuid())
+  email     String
+  firstName String
+  lastName  String
+  status    String    @default("registered") // registered, checked_in
+  checkInAt DateTime?
+  eventId   String
+  event     Event     @relation(fields: [eventId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([eventId, email])
+}
